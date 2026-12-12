@@ -9,30 +9,9 @@ import { getSettings } from "@/lib/settings";
 import { toCard } from "@/lib/seo";
 import type { CatalogQuery } from "@/lib/types";
 import { formatCop } from "@/lib/pricing";
+import { buildQuery, first, type SearchParams } from "@/lib/catalog-query";
 
 export const dynamic = "force-dynamic";
-
-type SearchParams = Record<string, string | string[] | undefined>;
-
-function first(value: string | string[] | undefined): string | undefined {
-  if (Array.isArray(value)) return value[0];
-  return value;
-}
-
-export function buildQuery(sp: SearchParams): CatalogQuery {
-  return {
-    q: first(sp.q),
-    category: first(sp.category),
-    min: first(sp.min),
-    max: first(sp.max),
-    available: first(sp.available),
-    offers: first(sp.offers),
-    new: first(sp.new),
-    brand: first(sp.brand),
-    sort: first(sp.sort),
-    page: first(sp.page),
-  };
-}
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<SearchParams> }): Promise<Metadata> {
   const sp = await searchParams;

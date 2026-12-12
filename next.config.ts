@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  outputFileTracingRoot: process.cwd(),
   images: { unoptimized: true },
   experimental: {
     serverActions: { bodySizeLimit: "12mb" },

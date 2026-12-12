@@ -5,6 +5,8 @@ import { baseMetadata, organizationJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = baseMetadata();
 
+export const dynamic = "force-dynamic";
+
 export const viewport: Viewport = {
   themeColor: "#101010",
   width: "device-width",

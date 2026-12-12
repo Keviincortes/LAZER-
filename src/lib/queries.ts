@@ -287,7 +287,10 @@ export function nextOrderSeq(): number {
   return Number(row?.total ?? 0) + 1;
 }
 
-export function logEvent(type: string, data: { productId?: number | null; path?: string; sessionId?: string; meta?: unknown } = {}) {
+export function logEvent(
+  type: string,
+  data: { productId?: number | null; path?: string | null; sessionId?: string | null; meta?: unknown } = {}
+) {
   try {
     execute("INSERT INTO events (type, product_id, path, session_id, meta, created_at) VALUES (?, ?, ?, ?, ?, ?)", [
       type,

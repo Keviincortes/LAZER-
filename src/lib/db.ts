@@ -317,17 +317,35 @@ export function getDb(): DatabaseSync {
   if (!cache.db) {
     fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
     const db = new DatabaseSync(DB_PATH);
-    db.exec("PRAGMA journal_mode = WAL;");
+    db.exec("PRAGMA busy_timeout = 15000;");
+    try {
+      db.exec("PRAGMA journal_mode = WAL;");
+    } catch {
+      /* otro proceso esta migrando: se reintenta mas abajo */
+    }
     db.exec("PRAGMA synchronous = NORMAL;");
-    db.exec("PRAGMA busy_timeout = 8000;");
     db.exec("PRAGMA foreign_keys = ON;");
     cache.db = db;
   }
   if (!cache.migrated) {
-    cache.db.exec(SCHEMA);
+    migrate(cache.db);
     cache.migrated = true;
   }
   return cache.db;
+}
+
+function migrate(db: DatabaseSync, attempt = 0) {
+  try {
+    db.exec(SCHEMA);
+  } catch (error) {
+    if (attempt >= 4) throw error;
+    const wait = 250 * (attempt + 1);
+    const until = Date.now() + wait;
+    while (Date.now() < until) {
+      /* reintento sincronico corto: el build de Next abre varios procesos */
+    }
+    migrate(db, attempt + 1);
+  }
 }
 
 export function queryAll<T = Row>(sql: string, params: (string | number | null)[] = []): T[] {
